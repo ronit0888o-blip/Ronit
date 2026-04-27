@@ -1,0 +1,43 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default-deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Global Safety Helpers
+    function isSignedIn() { return request.auth != null; }
+    function isValidId(id) { return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$'); }
+    function incoming() { return request.resource.data; }
+    function existing() { return resource.data; }
+
+    // Comment Validation
+    function isValidComment(data) {
+      return data.keys().hasAll(['postId', 'userId', 'userName', 'userPhoto', 'text', 'createdAt'])
+          && data.keys().size() == 6
+          && data.postId is string && data.postId.size() <= 100
+          && data.userId == request.auth.uid
+          && data.userName is string && data.userName.size() <= 100
+          && data.userPhoto is string && data.userPhoto.size() <= 1000
+          && data.text is string && data.text.size() <= 2000
+          && data.createdAt == request.time;
+    }
+
+    match /comments/{commentId} {
+      // Allow public reading of comments
+      allow list: if true; 
+      allow get: if true;
+
+      // Only signed in users can create comments, must match their own identity
+      allow create: if isSignedIn() 
+                    && isValidComment(incoming());
+                    
+      // Comments are immutable
+      allow update: if false; 
+      
+      // Only the author can delete their comment
+      allow delete: if isSignedIn() && existing().userId == request.auth.uid;
+    }
+  }
+}
