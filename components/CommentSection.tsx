@@ -15,6 +15,7 @@ import { db, auth } from '@/lib/firebase';
 import { useAuth } from '@/hooks/useAuth';
 import { Send, User as UserIcon, LogIn } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
+import SmartImage from '@/components/SmartImage';
 
 interface Comment {
   id: string;
@@ -141,7 +142,13 @@ export default function CommentSection({ postId }: { postId: string }) {
             <div className="flex items-center justify-between border-t border-black/5 p-2">
               <div className="flex items-center gap-2 px-2">
                 {user.photoURL ? (
-                  <img src={user.photoURL} alt={user.displayName || ''} className="h-6 w-6 rounded-full" />
+                  <SmartImage 
+                    src={user.photoURL} 
+                    alt={user.displayName || ''} 
+                    width={24}
+                    height={24}
+                    containerClassName="h-6 w-6 rounded-full" 
+                  />
                 ) : (
                   <div className="flex h-6 w-6 items-center justify-center rounded-full bg-gray-100">
                     <UserIcon size={12} />
@@ -188,7 +195,13 @@ export default function CommentSection({ postId }: { postId: string }) {
               <div className="flex gap-4">
                 <div className="h-10 w-10 shrink-0 overflow-hidden rounded-2xl bg-gray-100 ring-2 ring-black/5">
                   {comment.userPhoto ? (
-                    <img src={comment.userPhoto} alt={comment.userName} className="h-full w-full object-cover" />
+                    <SmartImage 
+                      src={comment.userPhoto} 
+                      alt={comment.userName} 
+                      width={40}
+                      height={40}
+                      className="h-full w-full object-cover" 
+                    />
                   ) : (
                     <div className="flex h-full w-full items-center justify-center text-gray-400">
                       <UserIcon size={20} />

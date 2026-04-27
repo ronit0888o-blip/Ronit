@@ -4,13 +4,14 @@ import Link from 'next/link';
 import { Search, Menu, X } from 'lucide-react';
 import { useState, useEffect, useRef } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
-import { posts, Post } from '@/lib/posts';
+import { usePosts } from '@/hooks/usePosts';
 import { motion, AnimatePresence } from 'motion/react';
 import SmartImage from '@/components/SmartImage';
 
 export default function Header() {
   const pathname = usePathname();
   const router = useRouter();
+  const { posts } = usePosts();
   const [searchQuery, setSearchQuery] = useState('');
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const searchRef = useRef<HTMLDivElement>(null);

@@ -8,11 +8,12 @@ service cloud.firestore {
 
     // Global Safety Helpers
     function isSignedIn() { return request.auth != null; }
+    function isAdmin() { return isSignedIn() && request.auth.token.email == 'ronit0888o@gmail.com'; }
     function isValidId(id) { return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$'); }
     function incoming() { return request.resource.data; }
     function existing() { return resource.data; }
 
-    // Comment Validation
+    // Validation Helpers
     function isValidComment(data) {
       return data.keys().hasAll(['postId', 'userId', 'userName', 'userPhoto', 'text', 'createdAt'])
           && data.keys().size() == 6
@@ -24,20 +25,27 @@ service cloud.firestore {
           && data.createdAt == request.time;
     }
 
-    match /comments/{commentId} {
-      // Allow public reading of comments
-      allow list: if true; 
-      allow get: if true;
+    function isValidPost(data) {
+      return data.keys().hasAll(['slug', 'title', 'summary', 'category', 'date', 'content', 'image'])
+          && data.slug is string && data.slug.size() <= 100
+          && data.title is string && data.title.size() <= 200
+          && data.summary is string && data.summary.size() <= 1000
+          && data.category in ['Stocks', 'Crypto', 'Business News']
+          && data.date is string
+          && data.content is map
+          && data.image is string;
+    }
 
-      // Only signed in users can create comments, must match their own identity
-      allow create: if isSignedIn() 
-                    && isValidComment(incoming());
-                    
-      // Comments are immutable
-      allow update: if false; 
-      
-      // Only the author can delete their comment
-      allow delete: if isSignedIn() && existing().userId == request.auth.uid;
+    match /comments/{commentId} {
+      allow read: if true;
+      allow create: if isSignedIn() && isValidComment(incoming());
+      allow update: if false;
+      allow delete: if isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+    }
+
+    match /posts/{postId} {
+      allow read: if true;
+      allow write: if isAdmin() && isValidPost(incoming());
     }
   }
 }

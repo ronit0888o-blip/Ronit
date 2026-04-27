@@ -5,10 +5,10 @@ import Footer from '@/components/Footer';
 import PostCard from '@/components/PostCard';
 import TrendingSection from '@/components/TrendingSection';
 import NewsletterForm from '@/components/NewsletterForm';
-import { posts } from '@/lib/posts';
-import { ArrowRight } from 'lucide-react';
+import { usePosts } from '@/hooks/usePosts';
 
 export default function Home() {
+  const { posts } = usePosts();
   const featuredPost = posts[0];
   const sidePosts = posts.slice(1, 4);
   const gridPosts = posts.slice(1);
@@ -16,7 +16,7 @@ export default function Home() {
   return (
     <div className="min-h-screen bg-white font-sans text-[#1A1A1A] selection:bg-black selection:text-white">
       <Header />
-      <TrendingSection posts={posts} />
+      <TrendingSection />
       
       <main className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-10">
         <div className="flex flex-col lg:flex-row gap-16">

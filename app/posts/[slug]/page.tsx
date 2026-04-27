@@ -4,7 +4,7 @@ import { useParams } from 'next/navigation';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import CommentSection from '@/components/CommentSection';
-import { posts } from '@/lib/posts';
+import { usePost } from '@/hooks/usePost';
 import SmartImage from '@/components/SmartImage';
 import { motion } from 'motion/react';
 import { Share2, Bookmark, Clock, ArrowLeft } from 'lucide-react';
@@ -13,7 +13,15 @@ import Link from 'next/link';
 export default function PostPage() {
   const params = useParams();
   const slug = params.slug as string;
-  const post = posts.find((p) => p.slug === slug);
+  const { post, loading } = usePost(slug);
+
+  if (loading && !post) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-white font-sans">
+        <div className="h-10 w-10 animate-spin rounded-full border-4 border-black border-t-transparent"></div>
+      </div>
+    );
+  }
 
   if (!post) {
     return (

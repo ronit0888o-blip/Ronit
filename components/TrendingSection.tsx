@@ -1,12 +1,6 @@
 'use client';
 
-import { Post } from '@/lib/posts';
-
-interface TrendingSectionProps {
-  posts: Post[];
-}
-
-export default function TrendingSection({ posts }: TrendingSectionProps) {
+export default function TrendingSection() {
   const trendingItems = [
     "NVIDIA +5.2%",
     "BITCOIN -1.4%",
